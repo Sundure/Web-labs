@@ -1,0 +1,159 @@
+* {
+    margin: 0;
+}
+
+
+.content-container {
+    width: 80%;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.default-font {
+    font-family: sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+}
+
+.w-background-color-container {
+    background-color: white;
+}
+
+.g-background-color-container {
+    background-color: whitesmoke;
+}
+
+.drop-down {
+    border-radius: 6px;
+    padding: 0.9rem 0rem 0.9rem 0.9rem;
+    border: 1px solid darkgray;
+    background-image: url("../images/down-arrow.png");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    background-color: white;
+    text-align: left;
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+.grid-2x1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.grid-2x2 {
+    display: grid;
+    grid-template-columns: 200px 200px;
+    gap: 35px;
+}
+
+.grid-4x1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 25px;
+}
+
+.gp-btn {
+    padding: 0.9rem 3.0rem;
+    min-width: 10rem;
+}
+
+.bp-btn {
+    padding: 0.5rem 1.5rem;
+    min-width: 7rem;
+}
+
+.sp-btn {
+    padding: 0.2rem 1rem;
+}
+
+.g-btn-no-bord:hover {
+    color: black;
+}
+
+.header-btn-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem;
+}
+
+.g-btn-no-bord {
+    color: dimgray;
+    border: none;
+    outline: none;
+    background: none;
+    margin: 3px;
+}
+
+.o-btn-round {
+    color: white;
+    border-radius: 7px;
+    border: none;
+    background: darkorange;
+    margin: 0.3rem;
+}
+
+.o-btn-border-round {
+    color: darkorange;
+    border: 1px solid orange;
+    border-radius: 7px;
+    background: white;
+    margin: 0.3rem;
+}
+
+.s-title-text {
+    font-size: 50px;
+    display: flex;
+    color: black;
+    font-family: Georgia, serif;
+    margin: 0.3rem 0rem;
+}
+
+.default-text {
+    color: darkgray;
+    line-height: 30px;
+}
+
+.title-text {
+    font-size: 70px;
+    display: flex;
+    color: black;
+    font-family: Georgia, serif;
+    margin: 0.6rem 0rem;
+}
+
+.line {
+    width: 2.5rem;
+    height: 0.2rem;
+    background-color: dimgray;
+    border-radius: 6px;
+}
+
+.img-auto {
+    height: auto;
+    width: auto;
+}
+
+.rounded-img {
+    border-radius: 12px;
+}
+
+.panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background-color: white;
+    border-top-right-radius: 12px;
+    border-bottom-left-radius: 12px;
+    padding: 0.6rem 1rem;
+}
