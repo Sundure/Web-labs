@@ -1,0 +1,47 @@
+/* Typography */
+.default-font {
+  font-family: sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.title-text {
+  font-size: clamp(2.2rem, 5vw, 4.3rem);
+  line-height: 1.1;
+  color: #000;
+  font-family: Georgia, serif;
+  margin: 0.6rem 0;
+}
+
+.s-title-text {
+  font-size: clamp(1.8rem, 4vw, 3.1rem);
+  line-height: 1.2;
+  color: #000;
+  font-family: Georgia, serif;
+  margin: 0.3rem 0;
+}
+
+.section-subheading {
+  font-size: 20px;
+  font-weight: 600;
+  font-family: sans-serif;
+  color: #333;
+}
+
+.default-text {
+  color: #888888;
+  line-height: 1.8;
+}
+
+.text-orange {
+  color: darkorange;
+  font-weight: 600;
+}
+
+.line {
+  width: 2.5rem;
+  height: 0.2rem;
+  background-color: dimgray;
+  border-radius: 6px;
+  margin-top: 1rem;
+}

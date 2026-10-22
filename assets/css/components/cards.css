@@ -1,0 +1,31 @@
+/* Destination Cards */
+.destination-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.destination-img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.rounded-img {
+  border-radius: 12px;
+}
+
+.panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background-color: #fff;
+  border-top-right-radius: 12px;
+  padding: 0.6rem 1.2rem;
+}
+
+.destination-label {
+  font-weight: 700;
+  color: #000;
+}

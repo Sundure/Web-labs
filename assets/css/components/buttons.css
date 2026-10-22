@@ -1,0 +1,60 @@
+/* Button Components */
+.gp-btn {
+  padding: 0.9rem 2.5rem;
+  min-width: 10rem;
+}
+
+.bp-btn {
+  padding: 0.5rem 1.5rem;
+  min-width: 6.5rem;
+}
+
+.sp-btn {
+  padding: 0.4rem 0.8rem;
+}
+
+.btn-margin {
+  margin: 2rem 0;
+}
+
+.g-btn-no-bord {
+  color: dimgray;
+  border: none;
+  outline: none;
+  background: none;
+  transition: color 0.2s ease;
+}
+
+.g-btn-no-bord:hover {
+  color: #000;
+}
+
+.o-btn-round {
+  color: #fff;
+  border-radius: 7px;
+  border: none;
+  background: darkorange;
+  transition: opacity 0.2s ease;
+}
+
+.o-btn-round:hover {
+  opacity: 0.9;
+}
+
+.o-btn-border-round {
+  color: darkorange;
+  border: 1px solid orange;
+  border-radius: 7px;
+  background: #fff;
+  transition: background-color 0.2s ease;
+}
+
+.o-btn-border-round:hover {
+  background-color: #fff3e6;
+}
+
+@media (max-width: 480px) {
+  .gp-btn {
+    width: 100%;
+  }
+}
