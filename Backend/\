@@ -1,0 +1,35 @@
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
+
+List<Sneaker> sneakers = [];
+WebApplication app = builder.Build();
+app.MapGet("/items", GetAll);
+app.MapGet("/items/{id}", GetById);
+app.MapPost("/items", Create);
+app.MapPut("/items/{id}", Update);
+app.MapDelete("/items/{id}", Delete);
+app.UseCors();
+
+app.MapGet("/", () => "Server is alive!");
+
+app.Run();
+
+IResult GetAll()
+{
+    return Results.Ok(sneakers);
+}
+
+IResult GetByID(int id)
+{
+    Sneaker? item = sneakers.FirstOrDefault(element => element.ID == id);
+    if (item == null) return Results.NotFound();
+    return Results.Ok(sneakers);
+}
+

@@ -1,9 +1,5 @@
-let sneakers = [
-    { id: 1, name: "Nike Air Max 90", price: 130, image: "sneakers1.jpg" },
-    { id: 2, name: "Adidas Ultraboost", price: 180, image: "sneakers2.jpg" },
-    { id: 3, name: "Puma RS-X", price: 110, image: "sneakers3.jpg" },
-    { id: 4, name: "New Balance 574", price: 95, image: "sneakers4.jpg" }
-];
+const API_URL = "http://localhost:5272/items";
+let sneakers = [];
 
 const container = document.getElementById('productsContainer');
 const searchInput = document.getElementById('searchInput');
@@ -34,7 +30,19 @@ function renderSneakers(dataList) {
     totalPriceEl.textContent = total;
 }
 
-renderSneakers(sneakers);
+async function loadSneakers() {
+    try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error("Не вдалося завантажити дані з сервера");
+
+        sneakers = await response.json();
+        renderSneakers(sneakers);
+    } catch (error) {
+        showModal(error.message);
+    }
+}
+
+loadSneakers();
 
 // Search func
 searchInput.addEventListener('input', (e) => {
@@ -60,7 +68,7 @@ sortBtn.addEventListener('click', () => {
     renderSneakers(sorted);
 });
 
-createForm.addEventListener('submit', (e) => {
+createForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const nameVal = document.getElementById('nameInput').value.trim();
@@ -78,20 +86,33 @@ createForm.addEventListener('submit', (e) => {
     }
 
     const newItem = {
-        id: Date.now(),
         name: nameVal,
         price: Number(priceVal),
         image: imageVal
     };
 
-    sneakers.push(newItem);
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(newItem)
+        });
 
-    renderSneakers(sneakers);
-    createForm.reset();
+        if (!response.ok) throw new Error("Помилка при створенні елемента");
+
+        const createdItem = await response.json();
+        sneakers.push(createdItem);
+
+        renderSneakers(sneakers);
+        createForm.reset();
+    } catch (error) {
+        showModal(error.message);
+    }
 });
 
 function showModal(message) {
     errorMessage.textContent = message;
     modal.classList.remove('hidden');
 }
-
