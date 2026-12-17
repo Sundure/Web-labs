@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { INITIAL_SNEAKERS } from '../data/mockData';
+import { SneakersContext } from '../context/SneakersContext';
+import { EXTRA_NEWS } from '../data/mockData';
 import { PrimaryButton } from '../components/UI';
 import { ProductCard } from '../components/ProductCard';
 
 export const HomePage = () => {
+    const { sneakers } = useContext(SneakersContext);
+    const [showMoreInfo, setShowMoreInfo] = useState(false);
     const navigate = useNavigate();
 
     return (
@@ -25,7 +28,7 @@ export const HomePage = () => {
             <section className="featured-section">
                 <h2>Популярні моделі</h2>
                 <div className="grid-container">
-                    {INITIAL_SNEAKERS.slice(0, 3).map((item) => (
+                    {sneakers.slice(0, 3).map((item) => (
                         <ProductCard key={item.id} item={item} />
                     ))}
                 </div>
@@ -42,6 +45,19 @@ export const HomePage = () => {
                         <h3>Легке повернення</h3>
                         <p>14 днів на обмін або повернення, якщо розмір не підійшов.</p>
                     </div>
+                    {showMoreInfo &&
+                        EXTRA_NEWS.map((news) => (
+                            <div key={news.id} className="info-card">
+                                <h3>{news.title}</h3>
+                                <p>{news.text}</p>
+                            </div>
+                        ))}
+                </div>
+
+                <div className="center-btn-box">
+                    <PrimaryButton onClick={() => setShowMoreInfo((prev) => !prev)}>
+                        {showMoreInfo ? 'Згорнути інформацію' : 'Переглянути більше'}
+                    </PrimaryButton>
                 </div>
             </section>
         </main>
