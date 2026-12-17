@@ -1,14 +1,21 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Header, Footer } from './components/Layout';
 import { HomePage } from './pages/HomePage';
+import { CatalogPage } from './pages/CatalogPage';
 import './App.css';
 
 export default function App() {
     return (
-        <div className="app-wrapper">
-            <Header />
-            <HomePage />
-            <Footer />
-        </div>
+        <Router>
+            <div className="app-wrapper">
+                <Header />
+                <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/catalog" element={<CatalogPage />} />
+                </Routes>
+                <Footer />
+            </div>
+        </Router>
     );
 }

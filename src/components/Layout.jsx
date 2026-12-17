@@ -1,18 +1,19 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 export const Header = () => (
     <header className="site-header">
         <div className="header-container">
-            <a href="#home" className="logo">
+            <Link to="/" className="logo">
                 SneakerShop
-            </a>
+            </Link>
             <nav className="main-nav">
-                <a href="#home" className="nav-link">
+                <Link to="/" className="nav-link">
                     Головна
-                </a>
-                <a href="#catalog" className="nav-link">
+                </Link>
+                <Link to="/catalog" className="nav-link">
                     Каталог
-                </a>
+                </Link>
             </nav>
         </div>
     </header>
