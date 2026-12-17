@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { getSneakerById, resolveImageUrl } from '../api/sneakersApi';
+import { addToCart } from '../redux/actions';
 import { PrimaryButton, Select } from '../components/UI';
 import { Loader } from '../components/Loader';
 
 export const ItemPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [item, setItem] = useState(null);
     const [loading, setLoading] = useState(true);
     const [selectedSize, setSelectedSize] = useState('42');
+    const [addedNotice, setAddedNotice] = useState('');
 
     useEffect(() => {
         let isMounted = true;
@@ -41,6 +45,12 @@ export const ItemPage = () => {
             isMounted = false;
         };
     }, [id]);
+
+    const handleAddToCart = () => {
+        if (!item) return;
+        dispatch(addToCart(item, selectedSize));
+        setAddedNotice(`Товар "${item.name}" (розмір ${selectedSize} EU) додано до кошика!`);
+    };
 
     if (loading) {
         return (
@@ -86,7 +96,10 @@ export const ItemPage = () => {
                     <Select
                         label="Оберіть розмір (EU):"
                         value={selectedSize}
-                        onChange={setSelectedSize}
+                        onChange={(val) => {
+                            setSelectedSize(val);
+                            setAddedNotice('');
+                        }}
                         options={[
                             { value: '40', label: '40 EU' },
                             { value: '41', label: '41 EU' },
@@ -97,17 +110,26 @@ export const ItemPage = () => {
                     />
 
                     <div className="item-actions">
-                        <PrimaryButton
-                            onClick={() =>
-                                alert(`Товар "${item.name}" (розмір ${selectedSize}) додано до кошика!`)
-                            }
-                        >
-                            Купити зараз
+                        <PrimaryButton onClick={handleAddToCart}>
+                            Додати до кошика
                         </PrimaryButton>
                         <button className="secondary-btn" onClick={() => navigate(-1)}>
                             ← Назад
                         </button>
                     </div>
+
+                    {addedNotice && (
+                        <div className="cart-added-banner">
+                            <span>{addedNotice}</span>
+                            <button
+                                type="button"
+                                className="cart-banner-link"
+                                onClick={() => navigate('/cart')}
+                            >
+                                Перейти до кошика →
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </main>
