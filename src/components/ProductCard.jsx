@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { resolveImageUrl } from '../api/sneakersApi';
 import { PrimaryButton } from './UI';
 
 export const ProductCard = ({ item }) => {
@@ -7,7 +8,7 @@ export const ProductCard = ({ item }) => {
 
     return (
         <div className="card">
-            <img src={item.image} alt={item.name} />
+            <img src={resolveImageUrl(item.image)} alt={item.name} />
             <div className="card-info">
                 <span className="card-badge">
                     {item.brand} • {item.color}

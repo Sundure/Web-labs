@@ -1,10 +1,16 @@
-import React, { useState, useContext } from 'react';
-import { SneakersContext } from '../context/SneakersContext';
+import React, { useState, useEffect, useCallback } from 'react';
+import { getSneakers, createSneaker } from '../api/sneakersApi';
 import { PrimaryButton, Select } from '../components/UI';
 import { ProductCard } from '../components/ProductCard';
+import { Loader } from '../components/Loader';
 
 export const CatalogPage = () => {
-    const { sneakers, addSneaker } = useContext(SneakersContext);
+    const [sneakers, setSneakers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [apiError, setApiError] = useState('');
+
+    const [availableBrands, setAvailableBrands] = useState([]);
+    const [availableColors, setAvailableColors] = useState([]);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [brandFilter, setBrandFilter] = useState('ALL');
@@ -17,44 +23,58 @@ export const CatalogPage = () => {
     const [priceInput, setPriceInput] = useState('');
     const [imageInput, setImageInput] = useState('');
     const [descInput, setDescInput] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+
+    const [modalTitle, setModalTitle] = useState('Помилка валідації');
     const [modalMessage, setModalMessage] = useState('');
+
+    const fetchSneakers = useCallback(async () => {
+        setLoading(true);
+        setApiError('');
+        try {
+            const data = await getSneakers({
+                brand: brandFilter,
+                color: colorFilter,
+                sort: sortOrder,
+            });
+            setSneakers(data);
+
+            // Preserve all filter options when viewing the unfiltered catalog
+            if (brandFilter === 'ALL' && colorFilter === 'ALL') {
+                setAvailableBrands(Array.from(new Set(data.map((s) => s.brand).filter(Boolean))));
+                setAvailableColors(Array.from(new Set(data.map((s) => s.color).filter(Boolean))));
+            }
+        } catch {
+            setApiError('Не вдалося завантажити дані з сервера. Переконайтеся, що бекенд запущено.');
+        } finally {
+            setLoading(false);
+        }
+    }, [brandFilter, colorFilter, sortOrder]);
+
+    useEffect(() => {
+        fetchSneakers();
+    }, [fetchSneakers]);
 
     const brandOptions = [
         { value: 'ALL', label: 'Усі бренди' },
-        ...Array.from(new Set(sneakers.map((s) => s.brand))).map((b) => ({
-            value: b,
-            label: b,
-        })),
+        ...availableBrands.map((b) => ({ value: b, label: b })),
     ];
 
     const colorOptions = [
         { value: 'ALL', label: 'Усі кольори' },
-        ...Array.from(new Set(sneakers.map((s) => s.color))).map((c) => ({
-            value: c,
-            label: c,
-        })),
+        ...availableColors.map((c) => ({ value: c, label: c })),
     ];
 
-    const filteredSneakers = sneakers
-        .filter((item) => {
-            const q = searchQuery.toLowerCase().trim();
-            const matchesSearch =
-                !q ||
-                item.name.toLowerCase().includes(q) ||
-                item.brand.toLowerCase().includes(q) ||
-                item.color.toLowerCase().includes(q) ||
-                item.description.toLowerCase().includes(q);
-
-            const matchesBrand = brandFilter === 'ALL' || item.brand === brandFilter;
-            const matchesColor = colorFilter === 'ALL' || item.color === colorFilter;
-
-            return matchesSearch && matchesBrand && matchesColor;
-        })
-        .sort((a, b) => {
-            if (sortOrder === 'ASC') return a.price - b.price;
-            if (sortOrder === 'DESC') return b.price - a.price;
-            return 0;
-        });
+    const filteredSneakers = sneakers.filter((item) => {
+        const q = searchQuery.toLowerCase().trim();
+        if (!q) return true;
+        return (
+            (item.name || '').toLowerCase().includes(q) ||
+            (item.brand || '').toLowerCase().includes(q) ||
+            (item.color || '').toLowerCase().includes(q) ||
+            (item.description || '').toLowerCase().includes(q)
+        );
+    });
 
     const totalPrice = filteredSneakers.reduce((sum, item) => sum + Number(item.price), 0);
 
@@ -62,21 +82,25 @@ export const CatalogPage = () => {
         setSortOrder((prev) => (prev === 'ASC' ? 'DESC' : 'ASC'));
     };
 
-    const handleCreateSubmit = (e) => {
+    const showModal = (message, title = 'Помилка валідації') => {
+        setModalTitle(title);
+        setModalMessage(message);
+    };
+
+    const handleCreateSubmit = async (e) => {
         e.preventDefault();
 
         if (nameInput.trim().length < 3) {
-            setModalMessage('Назва кросівок має містити щонайменше 3 символи!');
+            showModal('Назва кросівок має містити щонайменше 3 символи!');
             return;
         }
 
         if (Number(priceInput) <= 0) {
-            setModalMessage("Ціна не може бути нульовою або від'ємною!");
+            showModal("Ціна не може бути нульовою або від'ємною!");
             return;
         }
 
-        addSneaker({
-            id: Date.now(),
+        const newItem = {
             name: nameInput.trim(),
             brand: brandInput.trim() || 'Інший',
             color: colorInput.trim() || 'Різнокольоровий',
@@ -85,12 +109,31 @@ export const CatalogPage = () => {
             image: imageInput.trim(),
             description:
                 descInput.trim() || 'Стильні та зручні кросівки для щоденного використання.',
-        });
+        };
 
-        setNameInput('');
-        setPriceInput('');
-        setImageInput('');
-        setDescInput('');
+        setSubmitting(true);
+        try {
+            const created = await createSneaker(newItem);
+
+            if (created.brand && !availableBrands.includes(created.brand)) {
+                setAvailableBrands((prev) => [...prev, created.brand]);
+            }
+            if (created.color && !availableColors.includes(created.color)) {
+                setAvailableColors((prev) => [...prev, created.color]);
+            }
+
+            setNameInput('');
+            setPriceInput('');
+            setImageInput('');
+            setDescInput('');
+
+            await fetchSneakers();
+        } catch (err) {
+            const serverMsg = err?.response?.data?.message;
+            showModal(serverMsg || 'Помилка при створенні елемента на сервері.', 'Помилка запиту');
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -115,7 +158,14 @@ export const CatalogPage = () => {
                 <div className="total-price">Загальна вартість: ${totalPrice}</div>
             </section>
 
-            {filteredSneakers.length === 0 ? (
+            {loading ? (
+                <Loader text="Завантаження каталогу кросівок..." />
+            ) : apiError ? (
+                <div className="error-state">
+                    <p>{apiError}</p>
+                    <PrimaryButton onClick={fetchSneakers}>Спробувати ще раз</PrimaryButton>
+                </div>
+            ) : filteredSneakers.length === 0 ? (
                 <p className="empty-state">За вашим запитом товарів не знайдено.</p>
             ) : (
                 <section className="grid-container">
@@ -178,12 +228,12 @@ export const CatalogPage = () => {
                     </div>
 
                     <div className="input-group">
-                        <label>Посилання на фото:</label>
+                        <label>Зображення (файл або посилання):</label>
                         <input
-                            type="url"
+                            type="text"
                             value={imageInput}
                             onChange={(e) => setImageInput(e.target.value)}
-                            placeholder="https://..."
+                            placeholder="sneakers1.jpg або https://..."
                             required
                         />
                     </div>
@@ -198,8 +248,8 @@ export const CatalogPage = () => {
                         />
                     </div>
 
-                    <button type="submit" className="btn-submit">
-                        Додати в магазин
+                    <button type="submit" className="btn-submit" disabled={submitting}>
+                        {submitting ? 'Додавання...' : 'Додати в магазин'}
                     </button>
                 </form>
             </section>
@@ -207,7 +257,7 @@ export const CatalogPage = () => {
             {modalMessage && (
                 <div className="modal">
                     <div className="modal-content">
-                        <h3>Помилка валідації</h3>
+                        <h3>{modalTitle}</h3>
                         <p>{modalMessage}</p>
                         <button onClick={() => setModalMessage('')}>Зрозуміло</button>
                     </div>

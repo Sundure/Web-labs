@@ -1,14 +1,34 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SneakersContext } from '../context/SneakersContext';
+import { getSneakers } from '../api/sneakersApi';
 import { EXTRA_NEWS } from '../data/mockData';
 import { PrimaryButton } from '../components/UI';
 import { ProductCard } from '../components/ProductCard';
+import { Loader } from '../components/Loader';
 
 export const HomePage = () => {
-    const { sneakers } = useContext(SneakersContext);
+    const [sneakers, setSneakers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [showMoreInfo, setShowMoreInfo] = useState(false);
     const navigate = useNavigate();
+
+    const loadFeatured = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const data = await getSneakers();
+            setSneakers(data);
+        } catch {
+            setError('Не вдалося завантажити популярні моделі з сервера.');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadFeatured();
+    }, [loadFeatured]);
 
     return (
         <main>
@@ -27,11 +47,20 @@ export const HomePage = () => {
 
             <section className="featured-section">
                 <h2>Популярні моделі</h2>
-                <div className="grid-container">
-                    {sneakers.slice(0, 3).map((item) => (
-                        <ProductCard key={item.id} item={item} />
-                    ))}
-                </div>
+                {loading ? (
+                    <Loader text="Завантаження популярних моделей..." />
+                ) : error ? (
+                    <div className="error-state">
+                        <p>{error}</p>
+                        <PrimaryButton onClick={loadFeatured}>Спробувати ще раз</PrimaryButton>
+                    </div>
+                ) : (
+                    <div className="grid-container">
+                        {sneakers.slice(0, 3).map((item) => (
+                            <ProductCard key={item.id} item={item} />
+                        ))}
+                    </div>
+                )}
             </section>
 
             <section className="info-section">

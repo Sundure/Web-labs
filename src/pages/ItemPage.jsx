@@ -1,15 +1,54 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { SneakersContext } from '../context/SneakersContext';
+import { getSneakerById, resolveImageUrl } from '../api/sneakersApi';
 import { PrimaryButton, Select } from '../components/UI';
+import { Loader } from '../components/Loader';
 
 export const ItemPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { sneakers } = useContext(SneakersContext);
+
+    const [item, setItem] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [selectedSize, setSelectedSize] = useState('42');
 
-    const item = sneakers.find((s) => String(s.id) === String(id));
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadItem = async () => {
+            setLoading(true);
+            try {
+                const data = await getSneakerById(id);
+                if (isMounted) {
+                    setItem(data);
+                    if (data.size) {
+                        setSelectedSize(String(data.size));
+                    }
+                }
+            } catch {
+                if (isMounted) {
+                    setItem(null);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadItem();
+        return () => {
+            isMounted = false;
+        };
+    }, [id]);
+
+    if (loading) {
+        return (
+            <main>
+                <Loader text="Завантаження інформації про товар..." />
+            </main>
+        );
+    }
 
     if (!item) {
         return (
@@ -26,7 +65,7 @@ export const ItemPage = () => {
         <main>
             <div className="item-page-container">
                 <div className="item-image-box">
-                    <img src={item.image} alt={item.name} />
+                    <img src={resolveImageUrl(item.image)} alt={item.name} />
                 </div>
 
                 <div className="item-details-box">
