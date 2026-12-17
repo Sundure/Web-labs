@@ -9,6 +9,11 @@ const container = document.getElementById('productsContainer');
 const searchInput = document.getElementById('searchInput');
 const sortBtn = document.getElementById('sortBtn');
 const totalPriceEl = document.getElementById('totalPrice');
+const createForm = document.getElementById('createForm');
+
+const modal = document.getElementById('errorModal');
+const errorMessage = document.getElementById('errorMessage');
+const closeModalBtn = document.getElementById('closeModalBtn');
 
 function renderSneakers(dataList) {
     container.innerHTML = "";
@@ -54,3 +59,39 @@ sortBtn.addEventListener('click', () => {
 
     renderSneakers(sorted);
 });
+
+createForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const nameVal = document.getElementById('nameInput').value.trim();
+    const priceVal = document.getElementById('priceInput').value;
+    const imageVal = document.getElementById('imageInput').value.trim();
+
+    if (nameVal.length < 3) {
+        showModal("Назва кросівок має містити щонайменше 3 символи!");
+        return;
+    }
+
+    if (priceVal <= 0) {
+        showModal("Ціна не може бути нульовою або від'ємною!");
+        return;
+    }
+
+    const newItem = {
+        id: Date.now(),
+        name: nameVal,
+        price: Number(priceVal),
+        image: imageVal
+    };
+
+    sneakers.push(newItem);
+
+    renderSneakers(sneakers);
+    createForm.reset();
+});
+
+function showModal(message) {
+    errorMessage.textContent = message;
+    modal.classList.remove('hidden');
+}
+

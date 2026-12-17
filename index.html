@@ -24,7 +24,36 @@
 
         <section id="productsContainer" class="grid-container">
         </section>
+
+        <hr>
+
+        <section class="create-section">
+            <h2>Додати нові кросівки</h2>
+            <form id="createForm">
+                <div class="input-group">
+                    <label>Назва:</label>
+                    <input type="text" id="nameInput" placeholder="Наприклад: Nike Air Force" required>
+                </div>
+                <div class="input-group">
+                    <label>Ціна ($):</label>
+                    <input type="number" id="priceInput" placeholder="100" min="1" required>
+                </div>
+                <div class="input-group">
+                    <label>Посилання на фото:</label>
+                    <input type="url" id="imageInput" placeholder="https://..." required>
+                </div>
+                <button type="submit" class="btn-submit">Додати в магазин</button>
+            </form>
+        </section>
     </main>
+
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Помилка валідації</h3>
+            <p id="errorMessage"></p>
+            <button id="closeModalBtn">Зрозуміло</button>
+        </div>
+    </div>
 
     <script src="main.js"></script>
 </body>
